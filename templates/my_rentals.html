@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+
+{% block title %}My Rentals - GlamRent{% endblock %}
+
+{% block content %}
+<section class="rentals-section">
+    <div class="container">
+        <div class="section-header">
+            <h1>My Rentals</h1>
+            <p>Manage your dress rentals and track their status</p>
+        </div>
+
+        {% if rentals %}
+        <div class="rentals-grid">
+            {% for rental in rentals %}
+            <div class="rental-card">
+                <div class="rental-header">
+                    <div class="rental-info">
+                        <h3>{{ rental.dress.name }}</h3>
+                        <p class="rental-id">Rental #{{ rental.id }}</p>
+                    </div>
+                    <div class="rental-status status-{{ rental.status }}">
+                        {{ rental.status|title }}
+                    </div>
+                </div>
+
+                <div class="rental-content">
+                    <div class="rental-image">
+                        <img src="{{ rental.dress.image_url }}" alt="{{ rental.dress.name }}">
+                    </div>
+                    <div class="rental-details">
+                        <div class="detail-group">
+                            <div class="detail-item">
+                                <span class="detail-label">Brand:</span>
+                                <span class="detail-value">{{ rental.dress.brand }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Size:</span>
+                                <span class="detail-value">{{ rental.dress.size }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Color:</span>
+                                <span class="detail-value">{{ rental.dress.color }}</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-group">
+                            <div class="detail-item">
+                                <span class="detail-label">Rental Start:</span>
+                                <span class="detail-value">{{ rental.rental_start.strftime('%b %d, %Y') }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Rental End:</span>
+                                <span class="detail-value">{{ rental.rental_end.strftime('%b %d, %Y') }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Rental Days:</span>
+                                <span class="detail-value">{{ (rental.rental_end - rental.rental_start).days + 1 }} days</span>
+                            </div>
+                        </div>
+
+                        <div class="detail-group">
+                            <div class="detail-item">
+                                <span class="detail-label">Daily Rate:</span>
+                                <span class="detail-value">${{ "%.2f"|format(rental.dress.price) }}/day</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Total Price:</span>
+                                <span class="detail-value total-price">${{ "%.2f"|format(rental.total_price) }}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Order Date:</span>
+                                <span class="detail-value">{{ rental.created_at.strftime('%b %d, %Y') }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rental-actions">
+                    {% if rental.status == 'pending' %}
+                    <button class="btn btn-primary">Modify Rental</button>
+                    <button class="btn btn-outline">Cancel Rental</button>
+                    {% elif rental.status == 'confirmed' %}
+                    <button class="btn btn-primary">Track Delivery</button>
+                    <button class="btn btn-outline">Contact Support</button>
+                    {% elif rental.status == 'completed' %}
+                    <button class="btn btn-primary">Rent Again</button>
+                    <button class="btn btn-outline">Write Review</button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-rentals">
+            <div class="no-rentals-content">
+                <i class="fas fa-shopping-bag"></i>
+                <h3>No Rentals Yet</h3>
+                <p>You haven't rented any dresses yet. Start exploring our collection to find your perfect dress!</p>
+                <a href="{{ url_for('dresses') }}" class="btn btn-primary">
+                    <i class="fas fa-search"></i>
+                    Browse Dresses
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.rentals-section {
+    padding: 2rem 0;
+    background: var(--bg-secondary);
+    min-height: 80vh;
+}
+
+.section-header {
+    text-align: center;
+    margin-bottom: 3rem;
+}
+
+.section-header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.section-header p {
+    font-size: 1.1rem;
+    color: var(--text-secondary);
+}
+
+.rentals-grid {
+    display: grid;
+    gap: 2rem;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.rental-card {
+    background: white;
+    border-radius: 1rem;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.rental-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+.rental-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem;
+    background: var(--bg-primary);
+    border-bottom: 1px solid var(--border);
+}
+
+.rental-info h3 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+}
+
+.rental-id {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+}
+
+.rental-status {
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-pending {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.status-confirmed {
+    background: #D1FAE5;
+    color: #065F46;
+}
+
+.status-completed {
+    background: #DBEAFE;
+    color: #1E40AF;
+}
+
+.status-cancelled {
+    background: #FEE2E2;
+    color: #991B1B;
+}
+
+.rental-content {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 1.5rem;
+    padding: 1.5rem;
+}
+
+.rental-image {
+    border-radius: 0.75rem;
+    overflow: hidden;
+}
+
+.rental-image img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+}
+
+.rental-details {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.detail-group {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 0.75rem;
+}
+
+.detail-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.detail-item:last-child {
+    border-bottom: none;
+}
+
+.detail-label {
+    font-weight: 500;
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.detail-value {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.total-price {
+    color: var(--primary);
+    font-size: 1.1rem;
+}
+
+.rental-actions {
+    padding: 1.5rem;
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+}
+
+.no-rentals {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 400px;
+}
+
+.no-rentals-content {
+    text-align: center;
+    max-width: 400px;
+}
+
+.no-rentals-content i {
+    font-size: 4rem;
+    color: var(--text-light);
+    margin-bottom: 1.5rem;
+}
+
+.no-rentals-content h3 {
+    font-size: 1.5rem;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+}
+
+.no-rentals-content p {
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+    line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+    .rental-content {
+        grid-template-columns: 1fr;
+    }
+
+    .rental-image {
+        text-align: center;
+    }
+
+    .rental-image img {
+        width: 120px;
+        height: 120px;
+    }
+
+    .rental-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+
+    .rental-actions {
+        flex-direction: column;
+    }
+
+    .detail-group {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

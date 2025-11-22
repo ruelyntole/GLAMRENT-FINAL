@@ -1,0 +1,227 @@
+{% extends "base.html" %}
+
+{% block title %}Login - GlamRent{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-container">
+            <div class="auth-card">
+                <div class="auth-header">
+                    <h1>Welcome Back</h1>
+                    <p>Sign in to your GlamRent account</p>
+                </div>
+
+                <form action="{{ url_for('login') }}" method="POST" class="auth-form" id="loginForm">
+                    <div class="form-group">
+                        <label for="email" class="form-label">Email Address</label>
+                        <input type="email" id="email" name="email" class="form-input" placeholder="Enter your email" required value="{{ request.form.email if request.form.email }}">
+                        <div class="email-error" id="emailError" style="display: none; color: var(--error); font-size: 0.8rem; margin-top: 0.5rem;">
+                            Please enter a valid email address
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" id="password" name="password" class="form-input" placeholder="Enter your password" required>
+                        <div class="password-error" id="passwordError" style="display: none; color: var(--error); font-size: 0.8rem; margin-top: 0.5rem;">
+                            Password is required
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-full" id="submitBtn">
+                        <i class="fas fa-sign-in-alt"></i>
+                        Sign In
+                    </button>
+                </form>
+
+                <div class="auth-footer">
+                    <p>Don't have an account? <a href="{{ url_for('signup') }}">Sign up here</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.auth-section {
+    padding: 4rem 0;
+    background: var(--bg-secondary);
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+}
+
+.auth-container {
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.auth-card {
+    background: var(--bg-primary);
+    padding: 2.5rem;
+    border-radius: 1rem;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.auth-header h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.auth-header p {
+    color: var(--text-secondary);
+}
+
+.auth-form {
+    margin-bottom: 1.5rem;
+}
+
+.btn-full {
+    width: 100%;
+    justify-content: center;
+    padding: 1rem;
+    font-size: 1rem;
+}
+
+.auth-footer {
+    text-align: center;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+}
+
+.auth-footer a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.auth-footer a:hover {
+    text-decoration: underline;
+}
+
+/* Validation styles */
+.form-input:invalid {
+    border-color: var(--error);
+}
+
+.form-input:valid {
+    border-color: var(--success);
+}
+
+.form-input:focus:invalid {
+    border-color: var(--error);
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+}
+
+.form-input:focus:valid {
+    border-color: var(--success);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const loginForm = document.getElementById('loginForm');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const emailError = document.getElementById('emailError');
+    const passwordError = document.getElementById('passwordError');
+    const submitBtn = document.getElementById('submitBtn');
+
+    // Email validation function
+    function validateEmail(email) {
+        const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+        return emailRegex.test(email);
+    }
+
+    // Real-time email validation
+    emailInput.addEventListener('input', function() {
+        const email = this.value.trim();
+
+        if (email === '') {
+            emailError.style.display = 'none';
+            this.style.borderColor = '';
+        } else if (!validateEmail(email)) {
+            emailError.style.display = 'block';
+            this.style.borderColor = 'var(--error)';
+        } else {
+            emailError.style.display = 'none';
+            this.style.borderColor = 'var(--success)';
+        }
+    });
+
+    // Real-time password validation
+    passwordInput.addEventListener('input', function() {
+        const password = this.value;
+
+        if (password === '') {
+            passwordError.style.display = 'none';
+            this.style.borderColor = '';
+        } else {
+            passwordError.style.display = 'none';
+            this.style.borderColor = 'var(--success)';
+        }
+    });
+
+    // Form submission validation
+    loginForm.addEventListener('submit', function(event) {
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+        let isValid = true;
+
+        // Validate email
+        if (!validateEmail(email)) {
+            emailError.style.display = 'block';
+            emailInput.style.borderColor = 'var(--error)';
+            isValid = false;
+        }
+
+        // Validate password
+        if (password.length === 0) {
+            passwordError.style.display = 'block';
+            passwordInput.style.borderColor = 'var(--error)';
+            isValid = false;
+        }
+
+        if (!isValid) {
+            event.preventDefault();
+        }
+    });
+
+    // Add input event listeners for real-time validation
+    emailInput.addEventListener('blur', function() {
+        if (this.value.trim() !== '' && !validateEmail(this.value.trim())) {
+            emailError.style.display = 'block';
+        }
+    });
+
+    passwordInput.addEventListener('blur', function() {
+        if (this.value === '') {
+            passwordError.style.display = 'block';
+        }
+    });
+
+    // Clear errors when user starts typing again
+    emailInput.addEventListener('focus', function() {
+        emailError.style.display = 'none';
+    });
+
+    passwordInput.addEventListener('focus', function() {
+        passwordError.style.display = 'none';
+    });
+});
+</script>
+{% endblock %}

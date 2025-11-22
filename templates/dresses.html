@@ -1,0 +1,455 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Dresses - GlamRent | Designer Dress Collection{% endblock %}
+
+{% block content %}
+<section class="dresses-hero">
+    <div class="container">
+        <div class="dresses-hero-content">
+            <h1>Our Dress Collection</h1>
+            <p>Discover 500+ designer dresses for every occasion. Rent the perfect dress and look stunning without the commitment.</p>
+        </div>
+    </div>
+</section>
+
+<section class="dresses-filters">
+    <div class="container">
+        <div class="filters-content">
+            <form action="{{ url_for('dresses') }}" method="GET" class="filters-form">
+                <!-- Improved Search Filter -->
+                <div class="search-filter-container">
+                    <div class="search-filter-group">
+                        <div class="search-input-container">
+                            <i class="fas fa-search search-icon-filter"></i>
+                            <input type="text" name="search" placeholder="Search for dresses, brands, styles..." value="{{ search }}" class="search-input-filter">
+                        </div>
+                        <button type="submit" class="search-btn-filter">
+                            <i class="fas fa-search"></i>
+                            Search
+                        </button>
+                    </div>
+                </div>
+
+                <div class="category-filters">
+                    <a href="{{ url_for('dresses') }}" class="category-filter {% if not category %}active{% endif %}">All Dresses</a>
+                    <a href="{{ url_for('dresses') }}?category=evening" class="category-filter {% if category == 'evening' %}active{% endif %}">Evening</a>
+                    <a href="{{ url_for('dresses') }}?category=cocktail" class="category-filter {% if category == 'cocktail' %}active{% endif %}">Cocktail</a>
+                    <a href="{{ url_for('dresses') }}?category=party" class="category-filter {% if category == 'party' %}active{% endif %}">Party</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="dresses-grid-section">
+    <div class="container">
+        {% if dresses %}
+        <div class="dresses-grid">
+            {% for dress in dresses %}
+            <div class="dress-card">
+                <div class="dress-image">
+                    <img src="{{ dress.image_url }}" alt="{{ dress.name }}" loading="lazy">
+                    <div class="dress-overlay">
+                        <div class="overlay-content">
+                            <a href="{{ url_for('dress_detail', dress_id=dress.id) }}" class="btn-view-dress">
+                                <i class="fas fa-eye"></i>
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                    <div class="dress-badge">{{ dress.category|title }}</div>
+                </div>
+                <div class="dress-content">
+                    <h3 class="dress-name">{{ dress.name }}</h3>
+                    <p class="dress-brand">{{ dress.brand }}</p>
+                    <p class="dress-color">{{ dress.color }} • Size {{ dress.size }}</p>
+                    <div class="dress-footer">
+                        <div class="dress-price">
+                            <span class="rental-price">${{ "%.2f"|format(dress.price) }}</span>
+                            <span class="original-price">${{ "%.2f"|format(dress.original_price) }}</span>
+                        </div>
+                        <div class="dress-rating">
+                            <i class="fas fa-star"></i>
+                            <span>4.8</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="no-dresses-found">
+            <i class="fas fa-search" style="font-size: 4rem; color: var(--text-light); margin-bottom: 1rem;"></i>
+            <h3>No dresses found</h3>
+            <p>Try adjusting your search criteria or browse all dresses.</p>
+            <a href="{{ url_for('dresses') }}" class="btn btn-primary">Browse All Dresses</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.dresses-hero {
+    background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+    color: var(--text-white);
+    padding: 8rem 0 2rem;
+    text-align: center;
+}
+
+.dresses-hero-content h1 {
+    font-size: 3rem;
+    font-weight: 800;
+    margin-bottom: 1rem;
+}
+
+.dresses-hero-content p {
+    font-size: 1.2rem;
+    opacity: 0.9;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.dresses-filters {
+    background: var(--bg-primary);
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.filters-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2rem;
+}
+
+/* Improved Search Filter Styles */
+.search-filter-container {
+    flex: 1;
+    max-width: 500px;
+}
+
+.search-filter-group {
+    display: flex;
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 1.5rem;
+    padding: 0.5rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+}
+
+.search-filter-group:focus-within {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+    border-color: var(--primary-light);
+}
+
+.search-input-container {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    padding: 0 1rem;
+}
+
+.search-icon-filter {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    margin-right: 0.75rem;
+}
+
+.search-input-filter {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 1.1rem;
+    padding: 1rem 0;
+    background: transparent;
+    color: var(--text-primary);
+    font-weight: 500;
+    width: 100%;
+}
+
+.search-input-filter::placeholder {
+    color: var(--text-light);
+    font-weight: 400;
+}
+
+.search-btn-filter {
+    background: linear-gradient(135deg, var(--accent), var(--accent-light));
+    color: white;
+    border: none;
+    padding: 1rem 2rem;
+    border-radius: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    white-space: nowrap;
+    box-shadow: 0 4px 15px rgba(229, 62, 62, 0.3);
+}
+
+.search-btn-filter:hover {
+    background: linear-gradient(135deg, var(--accent-light), var(--accent));
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(229, 62, 62, 0.4);
+}
+
+/* Category Filters */
+.category-filters {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.category-filter {
+    padding: 0.75rem 1.5rem;
+    border: 2px solid var(--border);
+    border-radius: 2rem;
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-weight: 500;
+    transition: all 0.3s ease;
+    background: var(--bg-secondary);
+}
+
+.category-filter:hover {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border-color: var(--primary-light);
+    transform: translateY(-2px);
+}
+
+.category-filter.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+    box-shadow: 0 4px 15px rgba(74, 108, 247, 0.3);
+}
+
+.dresses-grid-section {
+    padding: 3rem 0;
+    background: var(--bg-secondary);
+}
+
+.dresses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 2rem;
+}
+
+.dress-card {
+    background: var(--bg-primary);
+    border-radius: 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.dress-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+}
+
+.dress-image {
+    position: relative;
+    height: 300px;
+    overflow: hidden;
+}
+
+.dress-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s ease;
+}
+
+.dress-card:hover .dress-image img {
+    transform: scale(1.05);
+}
+
+.dress-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.dress-card:hover .dress-overlay {
+    opacity: 1;
+}
+
+.btn-view-dress {
+    background: var(--accent);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+}
+
+.btn-view-dress:hover {
+    background: var(--accent-light);
+    transform: translateY(-2px);
+}
+
+.dress-badge {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    background: var(--accent);
+    color: white;
+    padding: 0.25rem 0.75rem;
+    border-radius: 1rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.dress-content {
+    padding: 1.5rem;
+}
+
+.dress-name {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+}
+
+.dress-brand {
+    color: var(--primary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+}
+
+.dress-color {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+}
+
+.dress-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.dress-price {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.rental-price {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--accent);
+}
+
+.original-price {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    text-decoration: line-through;
+}
+
+.dress-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: #fbbf24;
+    font-weight: 600;
+}
+
+.no-dresses-found {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: var(--bg-primary);
+    border-radius: 1.5rem;
+}
+
+.no-dresses-found h3 {
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+}
+
+.no-dresses-found p {
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+}
+
+/* Mobile Responsive */
+@media (max-width: 768px) {
+    .filters-content {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1.5rem;
+    }
+
+    .search-filter-container {
+        max-width: 100%;
+    }
+
+    .search-filter-group {
+        flex-direction: column;
+        padding: 0.75rem;
+        gap: 0.5rem;
+    }
+
+    .search-input-container {
+        padding: 0.5rem 0;
+        width: 100%;
+    }
+
+    .search-btn-filter {
+        width: 100%;
+        justify-content: center;
+        border-radius: 0.75rem;
+        margin-top: 0.25rem;
+    }
+
+    .search-input-filter {
+        padding: 0.75rem 0;
+    }
+
+    .category-filters {
+        justify-content: center;
+    }
+
+    .dresses-hero-content h1 {
+        font-size: 2.5rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .category-filters {
+        gap: 0.5rem;
+    }
+
+    .category-filter {
+        padding: 0.6rem 1.2rem;
+        font-size: 0.9rem;
+    }
+
+    .dresses-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

@@ -1,0 +1,483 @@
+{% extends "base.html" %}
+
+{% block title %}Admin - All Rentals - GlamRent{% endblock %}
+
+{% block content %}
+<section class="admin-section">
+    <div class="container">
+        <div class="admin-header">
+            <h1><i class="fas fa-crown"></i> Admin Panel - All Rentals</h1>
+            <p>Manage and view all dress rentals across the platform</p>
+        </div>
+
+        <!-- Filters -->
+        <div class="admin-filters">
+            <form method="GET" class="filter-form">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label for="status">Filter by Status:</label>
+                        <select id="status" name="status" onchange="this.form.submit()">
+                            <option value="">All Statuses</option>
+                            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                            <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Active</option>
+                            <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                            <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                        </select>
+                    </div>
+
+                    <div class="filter-group">
+                        <label for="search">Search:</label>
+                        <input type="text" id="search" name="search" placeholder="Search by user or dress..." value="{{ search }}">
+                    </div>
+
+                    <div class="filter-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-filter"></i> Apply Filters
+                        </button>
+                        <a href="{{ url_for('admin_rentals') }}" class="btn btn-outline">
+                            <i class="fas fa-refresh"></i> Clear
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Rentals Table -->
+        <div class="admin-content">
+            {% if rentals %}
+            <div class="rentals-table-container">
+                <table class="rentals-table">
+                    <thead>
+                        <tr>
+                            <th>Rental ID</th>
+                            <th>Customer</th>
+                            <th>Dress</th>
+                            <th>Rental Period</th>
+                            <th>Return Date</th>
+                            <th>Total Price</th>
+                            <th>Status</th>
+                            <th>Rental Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for rental in rentals %}
+                        <tr>
+                            <td class="rental-id">#{{ rental.id }}</td>
+                            <td class="customer-info">
+                                <div class="customer-name">{{ rental.user.get_full_name() }}</div>
+                                <div class="customer-email">{{ rental.user.email }}</div>
+                                <div class="customer-phone">{{ rental.user.phone or 'N/A' }}</div>
+                            </td>
+                            <td class="dress-info">
+                                <div class="dress-name">{{ rental.dress.name }}</div>
+                                <div class="dress-details">{{ rental.dress.brand }} • {{ rental.dress.size }} • {{ rental.dress.color }}</div>
+                                <div class="dress-category">{{ rental.dress.category|title }}</div>
+                            </td>
+                            <td class="rental-period">
+                                <div class="date-start">{{ rental.rental_start.strftime('%b %d, %Y') }}</div>
+                                <div class="date-end">{{ rental.rental_end.strftime('%b %d, %Y') }}</div>
+                                <div class="duration">{{ (rental.rental_end - rental.rental_start).days }} days</div>
+                            </td>
+                            <td class="return-date">
+                                {{ rental.rental_end.strftime('%b %d, %Y') }}
+                                {% if rental.rental_end.date() < datetime.now().date() and rental.status not in ['completed', 'cancelled'] %}
+                                <span class="overdue">Overdue</span>
+                                {% endif %}
+                            </td>
+                            <td class="total-price">${{ "%.2f"|format(rental.total_price) }}</td>
+                            <td class="status-cell">
+                                <span class="status status-{{ rental.status }}">{{ rental.status|title }}</span>
+                            </td>
+                            <td class="rental-date">{{ rental.created_at.strftime('%b %d, %Y') }}</td>
+                            <td class="actions">
+                                <form method="POST" action="{{ url_for('update_rental_status', rental_id=rental.id) }}" class="status-form">
+                                    <select name="status" class="status-select" onchange="this.form.submit()">
+                                        <option value="pending" {% if rental.status == 'pending' %}selected{% endif %}>Pending</option>
+                                        <option value="confirmed" {% if rental.status == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                                        <option value="active" {% if rental.status == 'active' %}selected{% endif %}>Active</option>
+                                        <option value="completed" {% if rental.status == 'completed' %}selected{% endif %}>Completed</option>
+                                        <option value="cancelled" {% if rental.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                                    </select>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="rentals-summary">
+                <div class="summary-card">
+                    <h3>Rentals Summary</h3>
+                    <div class="summary-stats">
+                        <div class="stat">
+                            <span class="stat-number">{{ rentals|length }}</span>
+                            <span class="stat-label">Total Rentals</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">{{ rentals|selectattr('status', 'equalto', 'confirmed')|list|length }}</span>
+                            <span class="stat-label">Confirmed</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">{{ rentals|selectattr('status', 'equalto', 'active')|list|length }}</span>
+                            <span class="stat-label">Active</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">{{ rentals|selectattr('status', 'equalto', 'completed')|list|length }}</span>
+                            <span class="stat-label">Completed</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="no-rentals">
+                <i class="fas fa-search" style="font-size: 4rem; color: var(--text-light); margin-bottom: 1rem;"></i>
+                <h3>No Rentals Found</h3>
+                <p>No rentals match your current filters.</p>
+                <a href="{{ url_for('admin_rentals') }}" class="btn btn-primary">
+                    <i class="fas fa-redo"></i> View All Rentals
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.admin-section {
+    padding: 2rem 0;
+    background: var(--bg-secondary);
+    min-height: 80vh;
+}
+
+.admin-header {
+    margin-bottom: 2rem;
+}
+
+.admin-header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.admin-header h1 i {
+    color: var(--accent);
+}
+
+.admin-header p {
+    color: var(--text-secondary);
+}
+
+.admin-filters {
+    background: var(--bg-primary);
+    padding: 1.5rem;
+    border-radius: 1rem;
+    margin-bottom: 2rem;
+    border: 1px solid var(--border);
+}
+
+.filter-form {
+    width: 100%;
+}
+
+.filter-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 1rem;
+    align-items: end;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.filter-group label {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.filter-group select,
+.filter-group input {
+    padding: 0.75rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.filter-actions {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.rentals-table-container {
+    background: var(--bg-primary);
+    border-radius: 1rem;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 2rem;
+}
+
+.rentals-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.rentals-table th {
+    background: var(--primary);
+    color: white;
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.rentals-table td {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+}
+
+.rentals-table tr:last-child td {
+    border-bottom: none;
+}
+
+.rentals-table tr:hover {
+    background: var(--bg-secondary);
+}
+
+.rental-id {
+    font-weight: 600;
+    color: var(--accent);
+    font-family: monospace;
+}
+
+.customer-info .customer-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+}
+
+.customer-info .customer-email {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-bottom: 0.25rem;
+}
+
+.customer-info .customer-phone {
+    color: var(--text-light);
+    font-size: 0.8rem;
+}
+
+.dress-info .dress-name {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+}
+
+.dress-info .dress-details {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-bottom: 0.25rem;
+}
+
+.dress-info .dress-category {
+    color: var(--primary-light);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.rental-period .date-start,
+.rental-period .date-end {
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+.rental-period .duration {
+    color: var(--text-light);
+    font-size: 0.8rem;
+    font-style: italic;
+}
+
+.return-date {
+    font-weight: 600;
+}
+
+.overdue {
+    display: block;
+    color: var(--error);
+    font-size: 0.75rem;
+    font-weight: 600;
+    margin-top: 0.25rem;
+}
+
+.total-price {
+    font-weight: 700;
+    color: var(--accent);
+    font-size: 1.1rem;
+}
+
+.status-cell {
+    text-align: center;
+}
+
+.status {
+    padding: 0.5rem 1rem;
+    border-radius: 2rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.status-pending {
+    background: rgba(255, 152, 0, 0.2);
+    color: var(--warning);
+    border: 1px solid rgba(255, 152, 0, 0.3);
+}
+
+.status-confirmed {
+    background: rgba(33, 150, 243, 0.2);
+    color: #2196F3;
+    border: 1px solid rgba(33, 150, 243, 0.3);
+}
+
+.status-active {
+    background: rgba(76, 175, 80, 0.2);
+    color: var(--success);
+    border: 1px solid rgba(76, 175, 80, 0.3);
+}
+
+.status-completed {
+    background: rgba(158, 158, 158, 0.2);
+    color: var(--text-light);
+    border: 1px solid rgba(158, 158, 158, 0.3);
+}
+
+.status-cancelled {
+    background: rgba(244, 67, 54, 0.2);
+    color: var(--error);
+    border: 1px solid rgba(244, 67, 54, 0.3);
+}
+
+.rental-date {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+.status-select {
+    padding: 0.5rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    font-size: 0.8rem;
+    width: 100%;
+}
+
+.status-select:focus {
+    outline: none;
+    border-color: var(--accent);
+}
+
+.rentals-summary {
+    margin-top: 2rem;
+}
+
+.summary-card {
+    background: var(--bg-primary);
+    padding: 2rem;
+    border-radius: 1rem;
+    border: 1px solid var(--border);
+}
+
+.summary-card h3 {
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+}
+
+.summary-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1.5rem;
+}
+
+.stat {
+    text-align: center;
+    padding: 1.5rem;
+    background: var(--bg-secondary);
+    border-radius: 0.75rem;
+}
+
+.stat-number {
+    display: block;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+}
+
+.stat-label {
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    letter-spacing: 0.5px;
+}
+
+.no-rentals {
+    text-align: center;
+    padding: 4rem 2rem;
+    background: var(--bg-primary);
+    border-radius: 1.5rem;
+    border: 1px solid var(--border);
+}
+
+.no-rentals h3 {
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+}
+
+.no-rentals p {
+    color: var(--text-secondary);
+    margin-bottom: 2rem;
+}
+
+@media (max-width: 768px) {
+    .filter-row {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .rentals-table-container {
+        overflow-x: auto;
+    }
+
+    .rentals-table {
+        min-width: 800px;
+    }
+
+    .summary-stats {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .admin-header h1 {
+        font-size: 2rem;
+    }
+}
+</style>
+{% endblock %}
